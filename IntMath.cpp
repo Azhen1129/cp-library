@@ -15,9 +15,10 @@ struct IntMath {
 	static T sqrt(T n) {// O(1)
 		if(n<2) return n;
 		if constexpr(sizeof(T)<=8) {
+			const ui128 N=(ui128)n;
 			T x=(T)std::sqrt(double(n));
-			while((ui128)x*x>n) x--;
-			while((ui128)(x+1)*(x+1)<=n) x++;
+			while((ui128)x*x>N) x--;
+			while((ui128)(x+1)*(x+1)<=N) x++;
 			return x;
 		}
 		else {
@@ -46,3 +47,4 @@ struct IntMath {
 		return N+1;// 理论上不可能
 	}
 };
+// https://github.com/Azhen1129/cp-library/blob/main/IntMath.cpp
