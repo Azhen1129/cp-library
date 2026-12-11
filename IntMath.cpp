@@ -46,5 +46,19 @@ struct IntMath {
 		rep(i,0,N+1) if(!has[i]) return i;
 		return N+1;// 理论上不可能
 	}
+	template<typename T>
+	static T inv_fermat(T a,T mod) {// mod 要是素数,a%mod!=0
+		return mod_pow((T)1,a,mod-2,mod);
+	}
+	template<typename T>
+	static T inv_exgcd(T a,T mod) {// gcd(a,mod)==1,a 要在 [0,mod) 内,T 要有符号
+		T b=mod,x=1,y=0;
+		while(b) {
+			const T q=a/b;
+			T t=a-q*b; a=b; b=t;
+			t=x-q*y; x=y; y=t;
+		}
+		return x<0?x+mod:x;
+	}
 };
 // https://github.com/Azhen1129/cp-library/blob/main/IntMath.cpp
