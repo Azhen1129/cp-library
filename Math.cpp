@@ -103,6 +103,52 @@ namespace Math {
 		sort(all(d));
 		return d;
 	}
+	// 离散化版
+	// Equal 必须显式写：false=严格，true=相等也计入
+	// cmp: less<>() 默认（升序：> / >=），greater<>()（降序：< / <=）
+	template<bool Equal,typename C,typename Cmp=less<>>
+	ll inv_count(const C&A,Cmp cmp={}) requires requires(const typename C::value_type&a) { cmp(a,a); } {
+		using T=typename C::value_type;
+		const int N=A.size();
+		vector<T> vals;
+		vals.reserve(N);
+		for(const auto&x:A) vals.push_back(x);
+		sort(all(vals),cmp);
+		auto eq=[&](const T&a,const T&b) { return !cmp(a,b)&&!cmp(b,a); };
+		vals.erase(unique(all(vals),eq),vals.end());
+		const int M=vals.size();
+		vector<int> bit(M+1,0);
+		ll ans=0;
+		int done=0;
+		constexpr int S=Equal?0:1;
+		for(const auto&x:A) {
+			const int r=lower_bound(all(vals),x,cmp)-vals.begin();
+			int le=0;
+			for(int j=r+S;j>0;j-=j&-j) le+=bit[j];
+			ans+=done-le;
+			for(int j=r+1;j<=M;j+=j&-j) bit[j]++;
+			done++;
+		}
+		return ans;
+	}
+	// 指定 M 版：A[i] ∈ [0, M)
+	template<bool Equal,typename C,typename Cmp=less<>>
+	ll inv_count(const C&A,int M,Cmp cmp={}) {
+		vector<int> bit(M+1,0);
+		const bool desc=cmp(1,0);
+		ll ans=0;
+		int done=0;
+		constexpr int S=Equal?0:1;
+		for(const auto&x:A) {
+			const int v=x;
+			const int k=desc?M-1-v:v;
+			int le=0;
+			for(int j=k+S;j>0;j-=j&-j) le+=bit[j];
+			ans+=done-le;
+			for(int j=k+1;j<=M;j+=j&-j) bit[j]++;
+			done++;
+		}
+		return ans;
+	}
 };
-using namespace Math;
 // https://github.com/Azhen1129/cp-library/blob/main/Math.cpp
